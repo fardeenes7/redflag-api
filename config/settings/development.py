@@ -1,0 +1,12 @@
+from .base import *
+import dj_database_url
+from decouple import config
+
+DEBUG = config('DEBUG', default=True, cast=bool)
+
+DATABASES = {
+    'default': dj_database_url.config(
+        default=config('DATABASE_URL', default='sqlite:///db.sqlite3'),
+        conn_max_age=600
+    )
+}

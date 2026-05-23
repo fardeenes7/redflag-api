@@ -1,0 +1,32 @@
+# Django core
+Django>=4.2,<5.0
+djangorestframework
+django-cors-headers
+django-filter<25.0
+
+# Configuration
+python-decouple
+dj-database-url
+
+# PostgreSQL
+psycopg[binary]
+
+# Caching & Background tasks
+celery
+redis
+
+# Authentication
+djangorestframework-simplejwt
+
+# Production
+gunicorn
+whitenoise
+
+# API Documentation
+drf-spectacular
+
+# Formatting and linting (normally in local.txt, but added here for simplicity if needed in docker build stage)
+ruff
+black
+isort
+pre-commit
