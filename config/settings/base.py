@@ -29,6 +29,12 @@ INSTALLED_APPS = [
     # Local apps
     'apps.users',
     'apps.common',
+    'apps.accounts',
+    'apps.profiles',
+    'apps.reports',
+    'apps.content',
+    'apps.moderation',
+    'apps.search',
 ]
 
 MIDDLEWARE = [
@@ -72,6 +78,15 @@ DATABASES = {
     }
 }
 
+# Cache — Redis
+REDIS_URL = config('REDIS_URL', default='redis://localhost:6379/0')
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+        'LOCATION': REDIS_URL,
+    }
+}
+
 AUTH_PASSWORD_VALIDATORS = [
     { 'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator', },
     { 'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator', },
@@ -87,6 +102,10 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+
+# Media files (uploaded evidence, profile photos)
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 

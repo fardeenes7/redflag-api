@@ -33,9 +33,9 @@ RUN pip install --no-cache /wheels/*
 
 COPY . /app/
 
-# Add an entrypoint script or direct command in compose.
-# Collect static for production
-RUN python manage.py collectstatic --noinput --settings=config.settings.production
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
 
 EXPOSE 8000
+ENTRYPOINT ["/entrypoint.sh"]
 CMD ["gunicorn", "--bind", "0.0.0.0:8000", "config.wsgi:application"]
