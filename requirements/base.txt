@@ -11,6 +11,9 @@ dj-database-url
 # PostgreSQL
 psycopg[binary]
 
+# Image processing (required by ImageField)
+Pillow
+
 # Caching & Background tasks
 celery
 redis
