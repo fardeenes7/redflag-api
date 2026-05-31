@@ -1,5 +1,6 @@
-"""apps/accounts/urls.py — URL patterns. Populated in subsequent modules."""
 from django.urls import path
+from .views import MeView
 
-app_name = "accounts"
-urlpatterns = []
+urlpatterns = [
+    path('me/', MeView.as_view(), name='auth-me'),
+]

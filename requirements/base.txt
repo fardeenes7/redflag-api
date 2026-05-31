@@ -17,6 +17,8 @@ redis
 
 # Authentication
 djangorestframework-simplejwt
+PyJWT
+cryptography
 
 # Production
 gunicorn
