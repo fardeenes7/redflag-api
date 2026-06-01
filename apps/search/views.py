@@ -4,11 +4,11 @@ apps/search/views.py
 Search API view — public, unauthenticated, rate-limited.
 Module 1.3 — Search System.
 """
-from rest_framework.views import APIView
-from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
+from rest_framework.views import APIView
 
 from .serializers import SearchResultSerializer
 from .services import search_profiles

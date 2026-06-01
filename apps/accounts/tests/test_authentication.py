@@ -1,10 +1,13 @@
-import pytest
-import jwt
 import datetime
+
+import jwt
+import pytest
 from django.conf import settings
-from rest_framework.test import APIClient
 from django.urls import reverse
+from rest_framework.test import APIClient
+
 from apps.accounts.models import User
+
 
 @pytest.fixture
 def api_client():
@@ -17,7 +20,7 @@ def generate_jwt():
         if not getattr(settings, 'NEXTAUTH_SECRET', None):
             settings.NEXTAUTH_SECRET = 'test_secret'
             secret = 'test_secret'
-            
+
         base_payload = {
             'email': 'test@example.com',
             'name': 'Test User',

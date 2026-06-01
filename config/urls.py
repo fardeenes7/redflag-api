@@ -1,13 +1,14 @@
-from django.contrib import admin
-from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from django.contrib import admin
+from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/v1/auth/', include('apps.accounts.urls')),
     path('api/v1/search/', include('apps.search.urls')),
+    path('api/v1/reports/', include('apps.reports.urls')),
 
     # OpenAPI 3 documentation with Swagger UI
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),

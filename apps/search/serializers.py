@@ -5,6 +5,7 @@ Search result serializer for ReportedProfile.
 Module 1.3 — Search System.
 """
 from rest_framework import serializers
+
 from apps.profiles.models import ReportedProfile
 
 

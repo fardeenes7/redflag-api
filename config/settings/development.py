@@ -1,6 +1,7 @@
-from .base import *
 import dj_database_url
 from decouple import config
+
+from .base import *
 
 DEBUG = config('DEBUG', default=True, cast=bool)
 

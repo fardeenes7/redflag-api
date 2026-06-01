@@ -5,12 +5,12 @@ Search service — PostgreSQL full-text search + trigram similarity.
 Module 1.3 — Search System.
 """
 from django.contrib.postgres.search import (
-    TrigramSimilarity,
-    SearchVector,
     SearchQuery,
     SearchRank,
+    SearchVector,
+    TrigramSimilarity,
 )
-from django.db.models import F, FloatField, ExpressionWrapper
+from django.db.models import ExpressionWrapper, F, FloatField
 
 from apps.profiles.models import ReportedProfile
 

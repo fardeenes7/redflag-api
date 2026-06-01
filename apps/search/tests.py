@@ -3,9 +3,9 @@ apps/search/tests.py
 
 Tests for the search system — Module 1.3.
 """
-from rest_framework.test import APITestCase
-from rest_framework import status
 from django.test import TestCase
+from rest_framework import status
+from rest_framework.test import APITestCase
 
 from apps.profiles.models import ReportedProfile
 from apps.search.services import search_profiles

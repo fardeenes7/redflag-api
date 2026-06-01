@@ -4,7 +4,8 @@ apps/profiles/admin.py
 Django Admin registration for ReportedProfile and ProfileLink.
 """
 from django.contrib import admin
-from .models import ReportedProfile, ProfileLink
+
+from .models import ProfileLink, ReportedProfile
 
 
 class ProfileLinkInline(admin.TabularInline):
