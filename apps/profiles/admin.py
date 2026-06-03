@@ -6,7 +6,7 @@ Django Admin registration for ReportedProfile and ProfileLink.
 from django.contrib import admin
 
 from .models import ProfileLink, ReportedProfile
-
+from apps.moderation.admin import ReportInline
 
 class ProfileLinkInline(admin.TabularInline):
     model = ProfileLink
@@ -23,7 +23,7 @@ class ReportedProfileAdmin(admin.ModelAdmin):
     list_filter = ['platform', 'status', 'threat_level', 'created_at']
     search_fields = ['display_name', 'platform_username', 'platform_user_id']
     readonly_fields = ['id', 'created_at', 'updated_at']
-    inlines = [ProfileLinkInline]
+    inlines = [ProfileLinkInline, ReportInline]
     ordering = ['-verified_report_count', '-threat_level']
 
 
