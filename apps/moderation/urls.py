@@ -1,10 +1,6 @@
 from django.urls import path
-from .views import (
-    ModerationReportListView,
-    VerifyReportView,
-    RejectReportView,
-    ModerationStatsView
-)
+
+from .views import ModerationReportListView, ModerationStatsView, RejectReportView, VerifyReportView
 
 app_name = 'moderation'
 

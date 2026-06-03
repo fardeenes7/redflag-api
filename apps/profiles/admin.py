@@ -5,8 +5,10 @@ Django Admin registration for ReportedProfile and ProfileLink.
 """
 from django.contrib import admin
 
-from .models import ProfileLink, ReportedProfile
 from apps.moderation.admin import ReportInline
+
+from .models import ProfileLink, ReportedProfile
+
 
 class ProfileLinkInline(admin.TabularInline):
     model = ProfileLink

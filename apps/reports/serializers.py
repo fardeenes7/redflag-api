@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from apps.content.serializers import SourceContentSerializer
+
 from .models import Report, ReportEvidence
 
 
@@ -25,13 +27,13 @@ class ReportCreateSerializer(serializers.ModelSerializer):
         evidence_data = validated_data.pop('evidence', [])
         source_url = validated_data.pop('source_url', None)
         content_type = validated_data.pop('content_type', 'other')
-        
+
         # We assume the view will set reporter=request.user
         report = Report.objects.create(**validated_data)
 
         for evidence_item in evidence_data:
             ReportEvidence.objects.create(report=report, **evidence_item)
-            
+
         if not source_url:
             for item in evidence_data:
                 if item.get('evidence_type') in ['url', 'link'] and item.get('url'):
@@ -59,7 +61,7 @@ class ReportListSerializer(serializers.ModelSerializer):
         ]
 
 
-from apps.content.serializers import SourceContentSerializer
+
 
 class ReportDetailSerializer(serializers.ModelSerializer):
     evidence = ReportEvidenceSerializer(many=True, read_only=True)

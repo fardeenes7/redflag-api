@@ -1,13 +1,14 @@
-from django.utils import timezone
 from django.db.models import Count, Q
-from rest_framework import generics, views, status
+from django.utils import timezone
+from rest_framework import generics, status, views
 from rest_framework.response import Response
 
-from apps.reports.models import Report
-from apps.profiles.models import ReportedProfile
-from apps.reports.serializers import ReportDetailSerializer
-from apps.profiles.tasks import task_refresh_profile_stats
 from apps.moderation.permissions import IsModeratorOrAdmin
+from apps.profiles.models import ReportedProfile
+from apps.profiles.tasks import task_refresh_profile_stats
+from apps.reports.models import Report
+from apps.reports.serializers import ReportDetailSerializer
+
 
 class ModerationReportListView(generics.ListAPIView):
     """

@@ -1,9 +1,10 @@
 import pytest
+from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework import status
+
 from apps.profiles.models import ReportedProfile
 from apps.reports.models import Report
-from django.contrib.auth import get_user_model
 
 User = get_user_model()
 
@@ -41,7 +42,7 @@ class TestPublicProfileAPI:
     def test_get_active_profile_detail(self, api_client, active_profile):
         url = reverse('profiles:public-profile-detail', kwargs={'id': active_profile.id})
         response = api_client.get(url)
-        
+
         assert response.status_code == status.HTTP_200_OK
         assert response.data['display_name'] == "Test User"
         assert response.data['platform_username'] == "testuser"
@@ -51,7 +52,7 @@ class TestPublicProfileAPI:
     def test_get_pending_profile_detail_returns_404(self, api_client, pending_profile):
         url = reverse('profiles:public-profile-detail', kwargs={'id': pending_profile.id})
         response = api_client.get(url)
-        
+
         # Public API should only show active profiles
         assert response.status_code == status.HTTP_404_NOT_FOUND
 
@@ -74,10 +75,10 @@ class TestPublicProfileAPI:
             reported_username="testuser",
             status="pending"
         )
-        
+
         url = reverse('profiles:public-profile-reports', kwargs={'id': active_profile.id})
         response = api_client.get(url)
-        
+
         assert response.status_code == status.HTTP_200_OK
         assert len(response.data) == 1
         assert response.data[0]['abuse_type'] == "harassment"
@@ -94,10 +95,10 @@ class TestPublicProfileAPI:
             reported_username="testuser",
             status="verified"
         )
-        
+
         url = reverse('profiles:public-profile-reports', kwargs={'id': active_profile.id})
         response = api_client.get(url)
-        
+
         # Verify response keys
         allowed_keys = {'id', 'abuse_type', 'platform', 'created_at'}
         for report in response.data:

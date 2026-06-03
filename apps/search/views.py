@@ -35,14 +35,15 @@ class SearchView(APIView):
 
         # Handle URL lookup
         if q.startswith('http://') or q.startswith('https://'):
-            from apps.content.services import normalize_url
             import hashlib
+
             from apps.content.models import SourceContent
-            
+            from apps.content.services import normalize_url
+
             normalized_url = normalize_url(q)
             url_hash = hashlib.sha256(normalized_url.encode('utf-8')).hexdigest()
             source = SourceContent.objects.filter(url_hash=url_hash).first()
-            
+
             if source:
                 from apps.content.serializers import SourceContentSerializer
                 serializer = SourceContentSerializer(source)

@@ -1,10 +1,11 @@
 from django.contrib import admin
-from django.utils.html import format_html
 from django.utils import timezone
+from django.utils.html import format_html
 
-from apps.reports.models import Report, ReportEvidence
-from apps.profiles.models import ReportedProfile
+from apps.profiles.enrichment import apply_enrichment
+from apps.profiles.models import MergeSuggestion, ProfileEnrichment, ReportedProfile
 from apps.profiles.tasks import task_refresh_profile_stats
+from apps.reports.models import Report, ReportEvidence
 
 
 class ReportEvidenceInline(admin.TabularInline):
@@ -47,7 +48,7 @@ class ReportAdmin(admin.ModelAdmin):
             report.status = 'verified'
             report.moderator = request.user
             report.reviewed_at = timezone.now()
-            
+
             # Link or create profile
             if not report.reported_profile:
                 profile, created = ReportedProfile.objects.get_or_create(
@@ -56,13 +57,13 @@ class ReportAdmin(admin.ModelAdmin):
                     defaults={'display_name': report.reported_username}
                 )
                 report.reported_profile = profile
-            
+
             report.save()
-            
+
             # Recalculate stats
             if report.reported_profile:
                 task_refresh_profile_stats.delay(report.reported_profile.id)
-                
+
         self.message_user(request, f"{queryset.count()} reports marked as verified.")
 
     @admin.action(description='Mark selected reports as Rejected')
@@ -72,7 +73,7 @@ class ReportAdmin(admin.ModelAdmin):
             report.moderator = request.user
             report.reviewed_at = timezone.now()
             report.save()
-            
+
             if report.reported_profile:
                 task_refresh_profile_stats.delay(report.reported_profile.id)
 
@@ -86,3 +87,67 @@ class ReportAdmin(admin.ModelAdmin):
 
 
 
+
+
+
+@admin.register(ProfileEnrichment)
+class ProfileEnrichmentAdmin(admin.ModelAdmin):
+    list_display = ('profile_link_display', 'field_name', 'platform', 'submitted_by', 'status', 'created_at')
+    list_filter = ('status', 'field_name', 'platform', 'created_at')
+    search_fields = ('profile__display_name', 'profile__platform_username')
+    readonly_fields = ('submitted_by', 'profile', 'created_at')
+    actions = ['approve_enrichment', 'reject_enrichment']
+
+    def profile_link_display(self, obj):
+        # We assume profiles app has ReportedProfile registered or we just render the __str__
+        return obj.profile
+    profile_link_display.short_description = 'Profile'
+
+    @admin.action(description='Approve selected enrichments')
+    def approve_enrichment(self, request, queryset):
+        count = 0
+        for enrichment in queryset.filter(status='pending'):
+            apply_enrichment(enrichment)
+            enrichment.status = 'approved'
+            enrichment.reviewer = request.user
+            enrichment.reviewed_at = timezone.now()
+            enrichment.save()
+            count += 1
+        self.message_user(request, f"{count} enrichments approved.")
+
+    @admin.action(description='Reject selected enrichments')
+    def reject_enrichment(self, request, queryset):
+        count = queryset.filter(status='pending').update(
+            status='rejected',
+            reviewer=request.user,
+            reviewed_at=timezone.now()
+        )
+        self.message_user(request, f"{count} enrichments rejected.")
+
+@admin.register(MergeSuggestion)
+class MergeSuggestionAdmin(admin.ModelAdmin):
+    list_display = ('profile_a', 'profile_b', 'suggested_by', 'status', 'created_at')
+    list_filter = ('status', 'created_at')
+    readonly_fields = ('profile_a', 'profile_b', 'suggested_by', 'created_at')
+    actions = ['approve_and_merge', 'reject_suggestion']
+
+    @admin.action(description='Approve and Merge')
+    def approve_and_merge(self, request, queryset):
+        count = 0
+        for suggestion in queryset.filter(status='pending'):
+            # Phase 3 will handle true merging
+            suggestion.status = 'merged'
+            suggestion.reviewer = request.user
+            suggestion.reviewed_at = timezone.now()
+            suggestion.save()
+            count += 1
+        self.message_user(request, f"{count} suggestions merged.")
+
+    @admin.action(description='Reject Suggestion')
+    def reject_suggestion(self, request, queryset):
+        count = queryset.filter(status='pending').update(
+            status='rejected',
+            reviewer=request.user,
+            reviewed_at=timezone.now()
+        )
+        self.message_user(request, f"{count} suggestions rejected.")

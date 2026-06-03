@@ -1,12 +1,14 @@
 from rest_framework import serializers
+
 from apps.content.models import SourceContent
 from apps.reports.models import Report
+
 
 class SourceContentSerializer(serializers.ModelSerializer):
     class Meta:
         model = SourceContent
         fields = [
-            'id', 'url', 'platform', 'content_type', 'title', 
+            'id', 'url', 'platform', 'content_type', 'title',
             'author_username', 'total_reports', 'total_verified_reports', 'created_at'
         ]
 
@@ -14,7 +16,7 @@ class SourceContentDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = SourceContent
         fields = [
-            'id', 'url', 'platform', 'content_type', 'title', 
+            'id', 'url', 'platform', 'content_type', 'title',
             'author_username', 'total_reports', 'total_verified_reports', 'created_at',
             'embed_html', 'screenshot_path', 'raw_text'
         ]
