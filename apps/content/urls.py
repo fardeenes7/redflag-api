@@ -1,4 +1,13 @@
-"""apps/content/urls.py — URL patterns. Populated in subsequent modules."""
+from django.urls import path
+from .views import (
+    SourceContentDetailView,
+    SourceContentReportsView,
+    SourceContentLookupView,
+    ProfileEvidenceView
+)
 
-app_name = "content"
-urlpatterns = []
+urlpatterns = [
+    path('lookup/', SourceContentLookupView.as_view(), name='content-lookup'),
+    path('<uuid:pk>/', SourceContentDetailView.as_view(), name='content-detail'),
+    path('<uuid:pk>/reports/', SourceContentReportsView.as_view(), name='content-reports'),
+]

@@ -33,6 +33,29 @@ class SearchView(APIView):
         q = request.query_params.get('q', '').strip()
         platform = request.query_params.get('platform', 'all').strip()
 
+        # Handle URL lookup
+        if q.startswith('http://') or q.startswith('https://'):
+            from apps.content.services import normalize_url
+            import hashlib
+            from apps.content.models import SourceContent
+            
+            normalized_url = normalize_url(q)
+            url_hash = hashlib.sha256(normalized_url.encode('utf-8')).hexdigest()
+            source = SourceContent.objects.filter(url_hash=url_hash).first()
+            
+            if source:
+                from apps.content.serializers import SourceContentSerializer
+                serializer = SourceContentSerializer(source)
+                return Response({
+                    "type": "content",
+                    "result": serializer.data
+                })
+            else:
+                return Response({
+                    "type": "content",
+                    "result": None
+                })
+
         # Validate query length
         if not q or len(q) < 2:
             return Response(

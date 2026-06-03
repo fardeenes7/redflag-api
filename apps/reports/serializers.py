@@ -11,21 +11,39 @@ class ReportEvidenceSerializer(serializers.ModelSerializer):
 
 class ReportCreateSerializer(serializers.ModelSerializer):
     evidence = ReportEvidenceSerializer(many=True, required=False)
+    source_url = serializers.URLField(required=False, allow_blank=True, write_only=True)
+    content_type = serializers.CharField(required=False, allow_blank=True, write_only=True)
 
     class Meta:
         model = Report
         fields = [
             'report_type', 'abuse_type', 'description', 'platform',
-            'reported_username', 'evidence'
+            'reported_username', 'evidence', 'source_url', 'content_type'
         ]
 
     def create(self, validated_data):
         evidence_data = validated_data.pop('evidence', [])
+        source_url = validated_data.pop('source_url', None)
+        content_type = validated_data.pop('content_type', 'other')
+        
         # We assume the view will set reporter=request.user
         report = Report.objects.create(**validated_data)
 
         for evidence_item in evidence_data:
             ReportEvidence.objects.create(report=report, **evidence_item)
+            
+        if not source_url:
+            for item in evidence_data:
+                if item.get('evidence_type') in ['url', 'link'] and item.get('url'):
+                    source_url = item.get('url')
+                    break
+
+        if source_url:
+            from apps.content.services import get_or_create_source
+            platform = validated_data.get('platform', 'other')
+            source_content = get_or_create_source(source_url, platform, content_type)
+            report.source_content = source_content
+            report.save(update_fields=['source_content'])
 
         return report
 
@@ -41,10 +59,13 @@ class ReportListSerializer(serializers.ModelSerializer):
         ]
 
 
+from apps.content.serializers import SourceContentSerializer
+
 class ReportDetailSerializer(serializers.ModelSerializer):
     evidence = ReportEvidenceSerializer(many=True, read_only=True)
     reporter_name = serializers.CharField(source='reporter.display_name', read_only=True)
     moderator_name = serializers.CharField(source='moderator.display_name', read_only=True)
+    source_content = SourceContentSerializer(read_only=True)
 
     class Meta:
         model = Report
