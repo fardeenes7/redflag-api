@@ -38,3 +38,4 @@ ruff
 black
 isort
 pre-commit
+playwright>=1.44.0

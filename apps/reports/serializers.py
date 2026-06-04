@@ -1,3 +1,4 @@
+from django.conf import settings
 from rest_framework import serializers
 
 from apps.content.serializers import SourceContentSerializer
@@ -6,9 +7,17 @@ from .models import Report, ReportEvidence
 
 
 class ReportEvidenceSerializer(serializers.ModelSerializer):
+    embed_html = serializers.CharField(source='embed_cache.html_content', read_only=True)
+    screenshot_url = serializers.SerializerMethodField()
+
     class Meta:
         model = ReportEvidence
-        fields = ['id', 'evidence_type', 'file', 'url', 'raw_text']
+        fields = ['id', 'evidence_type', 'file', 'url', 'raw_text', 'embed_html', 'screenshot_url', 'processing_status']
+
+    def get_screenshot_url(self, obj):
+        if obj.screenshot_path:
+            return f"{settings.MEDIA_URL}{obj.screenshot_path}"
+        return None
 
 
 class ReportCreateSerializer(serializers.ModelSerializer):

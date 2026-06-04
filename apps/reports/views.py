@@ -3,6 +3,8 @@ from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 
 from .models import Report
 from .serializers import ReportCreateSerializer, ReportDetailSerializer, ReportListSerializer
+from apps.embeds.tasks import task_fetch_oembed
+from apps.evidence.tasks import task_capture_url_screenshot
 
 
 class ReportCreateView(generics.CreateAPIView):
@@ -11,7 +13,15 @@ class ReportCreateView(generics.CreateAPIView):
     serializer_class = ReportCreateSerializer
 
     def perform_create(self, serializer):
-        serializer.save(reporter=self.request.user)
+        report = serializer.save(reporter=self.request.user)
+        
+        # Dispatch tasks for url evidence
+        for evidence in report.evidence.all():
+            if evidence.evidence_type in ['url', 'link'] and evidence.url:
+                evidence.processing_status = 'processing'
+                evidence.save(update_fields=['processing_status'])
+                task_fetch_oembed.delay(evidence.url, str(evidence.id))
+                task_capture_url_screenshot.delay(evidence.url, str(evidence.id))
 
 
 class MyReportsView(generics.ListAPIView):

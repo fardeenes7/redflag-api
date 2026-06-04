@@ -16,6 +16,9 @@ def task_fetch_oembed(self, url: str, report_evidence_id: str):
         embed = get_or_fetch_embed(url)
         
         evidence = ReportEvidence.objects.get(id=report_evidence_id)
+        evidence.embed_cache = embed
+        evidence.save(update_fields=['embed_cache'])
+        
         report = evidence.report
         
         if report.source_content:

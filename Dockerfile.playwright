@@ -1,0 +1,23 @@
+FROM mcr.microsoft.com/playwright/python:v1.44.0-jammy
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+# Install required system packages
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libpq-dev gcc \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install python requirements
+COPY requirements/ /app/requirements/
+RUN pip install --no-cache-dir -r /app/requirements/base.txt
+
+COPY . /app/
+
+# Install playwright browsers
+RUN playwright install chromium
+
+CMD ["celery", "-A", "config", "worker", "-l", "info", "--queues=screenshots"]

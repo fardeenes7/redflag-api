@@ -64,6 +64,19 @@ class ReportEvidence(models.Model):
     file = models.FileField(upload_to=evidence_upload_path, validators=[validate_evidence_file], null=True, blank=True)
     url = models.URLField(max_length=2000, null=True, blank=True)
     raw_text = models.TextField(blank=True)
+    
+    # Screenshot fields (Phase 2)
+    embed_cache = models.ForeignKey('embeds.EmbedCache', on_delete=models.SET_NULL, null=True, blank=True)
+    screenshot_path = models.CharField(max_length=1000, null=True, blank=True)
+    screenshot_captured_at = models.DateTimeField(null=True, blank=True)
+    
+    PROCESSING_STATUS_CHOICES = (
+        ('pending', 'Pending'),
+        ('processing', 'Processing'),
+        ('done', 'Done'),
+        ('failed', 'Failed'),
+    )
+    processing_status = models.CharField(max_length=20, choices=PROCESSING_STATUS_CHOICES, default='pending')
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)

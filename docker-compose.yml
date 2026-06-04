@@ -124,6 +124,35 @@ services:
       db:
         condition: service_healthy
 
+  celery-screenshot:
+    build:
+      context: .
+      dockerfile: Dockerfile.playwright
+    entrypoint: []
+    command: celery -A config worker -l info --queues=screenshots
+    volumes:
+      - .:/app
+      - media_data:/app/media
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+    environment:
+      - DJANGO_SETTINGS_MODULE=config.settings.development
+      - DATABASE_URL=postgres://postgres:postgres@db:5432/redflag
+      - REDIS_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=redis://redis:6379/1
+      - CELERY_RESULT_BACKEND=redis://redis:6379/2
+      - SECRET_KEY=dev-secret-key-change-in-prod
+    depends_on:
+      api:
+        condition: service_started
+      redis:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+
 volumes:
   postgres_data:
   redis_data:
