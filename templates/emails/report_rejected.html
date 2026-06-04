@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Your report was not verified</title>
+</head>
+<body>
+    <h2>Report Not Verified</h2>
+    <p>Hi {{ user.name|default:"there" }},</p>
+    <p>Your recent report (ID: {{ report.id }}) has been reviewed by our moderators but could not be verified.</p>
+    {% if reason %}
+    <p>Reason: {{ reason }}</p>
+    {% endif %}
+    <p>If you believe this was an error, you may submit an appeal.</p>
+</body>
+</html>

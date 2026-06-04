@@ -1,5 +1,6 @@
 from django.utils import timezone
 from .models import User
+from apps.notifications.services import send_account_action_email
 
 def recalculate_reputation(user: User) -> int:
     """
@@ -45,6 +46,8 @@ def record_report_outcome(user: User, outcome: str, is_false_report: bool = Fals
     Records the outcome of a report and updates the user's reputation.
     Called when a moderator verifies or rejects a report.
     """
+    old_strikes = user.false_report_strikes
+    
     if outcome == 'verified':
         user.verified_reports_count += 1
     elif outcome == 'rejected':
@@ -60,11 +63,13 @@ def record_report_outcome(user: User, outcome: str, is_false_report: bool = Fals
 
     recalculate_reputation(user)
 
-    # If false_report_strikes >= 3: deactivate account
-    if user.false_report_strikes >= 3:
-        user.is_active = False
-        user.save(update_fields=['is_active'])
-        # [TODO] Notify admin about account deactivation
+    if user.false_report_strikes > old_strikes:
+        if user.false_report_strikes >= 3:
+            user.is_active = False
+            user.save(update_fields=['is_active'])
+            send_account_action_email(user, 'suspended', reason="Exceeded maximum false report strikes.")
+        else:
+            send_account_action_email(user, 'warning', reason=f"You now have {user.false_report_strikes} strike(s) for submitting false reports.")
 
 def get_triage_priority(report) -> str:
     """

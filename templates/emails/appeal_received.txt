@@ -1,0 +1,5 @@
+Hi {{ user.name|default:"there" }},
+
+Thank you for submitting an appeal (ID: {{ appeal.id }}). We have received it and it is currently pending review by a different moderator.
+
+We will notify you once a decision has been made.

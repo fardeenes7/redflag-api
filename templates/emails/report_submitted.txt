@@ -1,0 +1,7 @@
+Hi {{ user.name|default:"there" }},
+
+Thank you for submitting a report. We have received it and it is currently pending review.
+
+Report ID: {{ report.id }}
+
+We will notify you once a decision has been made.

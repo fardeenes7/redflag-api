@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Your account has been suspended</title>
+</head>
+<body>
+    <h2>Account Suspended</h2>
+    <p>Hi {{ user.name|default:"there" }},</p>
+    <p>Your account has been suspended due to repeated violations of our policies.</p>
+    {% if reason %}
+    <p>Reason: {{ reason }}</p>
+    {% endif %}
+    <p>If you believe this is in error, please contact support.</p>
+</body>
+</html>

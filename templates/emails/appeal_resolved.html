@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Your appeal has been reviewed</title>
+</head>
+<body>
+    <h2>Appeal Reviewed</h2>
+    <p>Hi {{ user.name|default:"there" }},</p>
+    <p>Your recent appeal (ID: {{ appeal.id }}) has been reviewed.</p>
+    <p>Status: {{ appeal.get_status_display|default:appeal.status }}</p>
+    {% if appeal.reviewer_notes %}
+    <p>Moderator Notes: {{ appeal.reviewer_notes }}</p>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,5 @@
+Hi {{ user.name|default:"there" }},
+
+Your recent report (ID: {{ report.id }}) has been reviewed and verified by our moderators.
+
+Thank you for helping keep the community safe.

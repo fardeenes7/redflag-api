@@ -1,0 +1,7 @@
+Hi {{ user.name|default:"there" }},
+
+Your account has been suspended due to repeated violations of our policies.
+{% if reason %}
+Reason: {{ reason }}
+{% endif %}
+If you believe this is in error, please contact support.

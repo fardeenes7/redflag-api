@@ -9,6 +9,7 @@ from apps.profiles.models import ReportedProfile
 from apps.profiles.tasks import task_refresh_profile_stats
 from apps.reports.models import Report
 from apps.reports.serializers import ReportDetailSerializer
+from apps.notifications.services import send_report_status_email
 
 
 class ModerationReportListView(generics.ListAPIView):
@@ -62,6 +63,8 @@ class VerifyReportView(views.APIView):
         if report.reported_profile:
             task_refresh_profile_stats.delay(report.reported_profile.id)
 
+        send_report_status_email(report, 'verified')
+
         serializer = ReportDetailSerializer(report)
         return Response(serializer.data)
 
@@ -92,6 +95,8 @@ class RejectReportView(views.APIView):
 
         if report.reported_profile:
             task_refresh_profile_stats.delay(report.reported_profile.id)
+
+        send_report_status_email(report, 'rejected')
 
         serializer = ReportDetailSerializer(report)
         return Response(serializer.data)

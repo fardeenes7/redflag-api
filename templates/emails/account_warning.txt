@@ -1,0 +1,7 @@
+Hi {{ user.name|default:"there" }},
+
+Your account has received a strike due to violating our reporting policies.
+{% if reason %}
+Reason: {{ reason }}
+{% endif %}
+Please ensure future reports adhere to the guidelines to avoid account suspension.

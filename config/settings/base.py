@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'apps.embeds',
     'apps.evidence',
     'apps.appeals',
+    'apps.notifications',
 ]
 
 MIDDLEWARE = [

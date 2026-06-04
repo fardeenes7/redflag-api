@@ -1,0 +1,8 @@
+Hi {{ user.name|default:"there" }},
+
+Your recent appeal (ID: {{ appeal.id }}) has been reviewed.
+
+Status: {{ appeal.get_status_display|default:appeal.status }}
+{% if appeal.reviewer_notes %}
+Moderator Notes: {{ appeal.reviewer_notes }}
+{% endif %}

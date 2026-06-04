@@ -1,0 +1,7 @@
+Hi {{ user.name|default:"there" }},
+
+Your recent report (ID: {{ report.id }}) has been reviewed by our moderators but could not be verified.
+{% if reason %}
+Reason: {{ reason }}
+{% endif %}
+If you believe this was an error, you may submit an appeal.

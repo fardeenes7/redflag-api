@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Your account has received a strike</title>
+</head>
+<body>
+    <h2>Account Warning</h2>
+    <p>Hi {{ user.name|default:"there" }},</p>
+    <p>Your account has received a strike due to violating our reporting policies.</p>
+    {% if reason %}
+    <p>Reason: {{ reason }}</p>
+    {% endif %}
+    <p>Please ensure future reports adhere to the guidelines to avoid account suspension.</p>
+</body>
+</html>

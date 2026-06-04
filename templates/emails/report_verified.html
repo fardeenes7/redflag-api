@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Your report has been verified</title>
+</head>
+<body>
+    <h2>Report Verified</h2>
+    <p>Hi {{ user.name|default:"there" }},</p>
+    <p>Your recent report (ID: {{ report.id }}) has been reviewed and verified by our moderators.</p>
+    <p>Thank you for helping keep the community safe.</p>
+</body>
+</html>

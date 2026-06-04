@@ -11,6 +11,7 @@ from apps.appeals.serializers import (
 )
 from apps.profiles.models import ReportedProfile
 from apps.reports.models import Report
+from apps.notifications.services import send_appeal_email
 
 
 class AppealViewSet(viewsets.GenericViewSet):
@@ -35,7 +36,7 @@ class AppealViewSet(viewsets.GenericViewSet):
         serializer.is_valid(raise_exception=True)
         appeal = serializer.save(status='submitted')
         
-        # TODO: Send confirmation email (Phase 2 Mod 5)
+        send_appeal_email(appeal, 'received')
         
         return response.Response(
             AppealStatusSerializer(appeal).data,
@@ -108,5 +109,7 @@ class AppealViewSet(viewsets.GenericViewSet):
             # This would involve removing specific reports, which is more complex.
             # For now, we'll just log the resolution.
             pass
+            
+        send_appeal_email(appeal, 'resolved')
             
         return response.Response(AppealDetailSerializer(appeal).data)
