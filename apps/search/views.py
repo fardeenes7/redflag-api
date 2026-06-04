@@ -98,3 +98,52 @@ class SearchView(APIView):
             "page": page,
             "results": serializer.data,
         })
+
+class ContentSearchView(APIView):
+    """
+    GET /api/v1/search/content/?q=<query>&platform=<platform>&page=<n>
+    """
+    permission_classes = [AllowAny]
+    throttle_classes = [AnonRateThrottle]
+
+    def get(self, request):
+        q = request.query_params.get('q', '').strip()
+        platform = request.query_params.get('platform', 'all').strip()
+        
+        try:
+            page = max(1, int(request.query_params.get('page', 1)))
+        except (ValueError, TypeError):
+            page = 1
+            
+        page_size = 20
+        offset = (page - 1) * page_size
+        
+        from apps.content.models import SourceContent
+        from django.db.models import Q
+        
+        qs = SourceContent.objects.all()
+        
+        if q:
+            qs = qs.filter(
+                Q(url__icontains=q) | 
+                Q(title__icontains=q) | 
+                Q(author_username__icontains=q) | 
+                Q(raw_text__icontains=q)
+            )
+            
+        if platform and platform != 'all':
+            qs = qs.filter(platform=platform)
+            
+        qs = qs.order_by('-created_at')
+        
+        total_count = qs.count()
+        page_results = list(qs[offset:offset + page_size])
+        
+        from apps.content.serializers import SourceContentSerializer
+        serializer = SourceContentSerializer(page_results, many=True)
+        
+        return Response({
+            "count": total_count,
+            "page": page,
+            "results": serializer.data,
+        })

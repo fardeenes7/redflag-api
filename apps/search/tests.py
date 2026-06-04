@@ -127,3 +127,50 @@ class SearchAPITests(APITestCase):
         response = self.client.get(self.SEARCH_URL, {'q': 'anyquery'})
         self.assertNotEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
         self.assertNotEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+class ContentSearchAPITests(APITestCase):
+    """Integration tests for GET /api/v1/search/content/."""
+
+    SEARCH_URL = '/api/v1/search/content/'
+
+    def setUp(self):
+        from apps.content.models import SourceContent
+        self.sc1 = SourceContent.objects.create(
+            url="https://facebook.com/post/abc",
+            platform="facebook",
+            content_type="post",
+            title="Abc test post",
+            author_username="testuser",
+            raw_text="Hello world"
+        )
+        self.sc2 = SourceContent.objects.create(
+            url="https://instagram.com/p/def",
+            platform="instagram",
+            content_type="post",
+            title="Def another post",
+            author_username="otheruser",
+            raw_text="Some text here"
+        )
+
+    def test_search_by_url(self):
+        response = self.client.get(self.SEARCH_URL, {'q': 'abc'})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['count'], 1)
+        self.assertEqual(response.data['results'][0]['id'], str(self.sc1.id))
+
+    def test_search_by_text(self):
+        response = self.client.get(self.SEARCH_URL, {'q': 'Some text'})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['count'], 1)
+        self.assertEqual(response.data['results'][0]['id'], str(self.sc2.id))
+
+    def test_platform_filter(self):
+        response = self.client.get(self.SEARCH_URL, {'q': 'post', 'platform': 'facebook'})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['count'], 1)
+        self.assertEqual(response.data['results'][0]['platform'], 'facebook')
+
+    def test_empty_query_returns_all(self):
+        response = self.client.get(self.SEARCH_URL, {'q': ''})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['count'], 2)

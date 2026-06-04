@@ -101,3 +101,36 @@ class ContentTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data['count'], 1)
         self.assertNotIn('reporter', response.data['results'][0])
+
+    def test_sync_source_content_media(self):
+        from apps.content.services import sync_source_content_media
+        from apps.reports.models import ReportEvidence
+        from apps.embeds.models import EmbedCache
+        
+        source = get_or_create_source("https://facebook.com/post/sync", "facebook", "post")
+        report = Report.objects.create(
+            reporter=self.user,
+            reported_profile=self.profile,
+            source_content=source,
+            status='verified',
+            abuse_type='harassment',
+            platform='facebook'
+        )
+        
+        embed = EmbedCache.objects.create(url="https://facebook.com/post/sync", provider="facebook", oembed_html="<iframe>test</iframe>")
+        ev = ReportEvidence.objects.create(
+            report=report,
+            evidence_type='url',
+            url="https://facebook.com/post/sync",
+            embed_cache=embed,
+            screenshot_path="evidence/screenshots/test.webp",
+            raw_text="This is an abusive comment."
+        )
+        
+        sync_source_content_media(source)
+        
+        source.refresh_from_db()
+        self.assertEqual(source.embed_html, "<iframe>test</iframe>")
+        self.assertEqual(source.screenshot_path, "evidence/screenshots/test.webp")
+        self.assertEqual(source.raw_text, "This is an abusive comment.")
+
