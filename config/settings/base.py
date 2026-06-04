@@ -10,6 +10,11 @@ SECRET_KEY = config('SECRET_KEY', default='django-insecure-default')
 
 NEXTAUTH_SECRET = config('NEXTAUTH_SECRET', default='')
 
+FACEBOOK_CLIENT_ID = config('FACEBOOK_CLIENT_ID', default='')
+FACEBOOK_CLIENT_SECRET = config('FACEBOOK_CLIENT_SECRET', default='')
+FACEBOOK_ACCESS_TOKEN = f"{FACEBOOK_CLIENT_ID}|{FACEBOOK_CLIENT_SECRET}" if FACEBOOK_CLIENT_ID and FACEBOOK_CLIENT_SECRET else None
+
+
 DEBUG = config('DEBUG', default=False, cast=bool)
 
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='').split(',')
@@ -37,6 +42,7 @@ INSTALLED_APPS = [
     'apps.content',
     'apps.moderation',
     'apps.search',
+    'apps.embeds',
 ]
 
 MIDDLEWARE = [

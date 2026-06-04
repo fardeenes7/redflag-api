@@ -18,6 +18,9 @@ Pillow
 celery
 redis
 
+# External APIs
+requests
+
 # Authentication
 djangorestframework-simplejwt
 PyJWT
