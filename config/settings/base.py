@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'apps.search',
     'apps.embeds',
     'apps.evidence',
+    'apps.appeals',
 ]
 
 MIDDLEWARE = [

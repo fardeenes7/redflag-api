@@ -12,6 +12,7 @@ urlpatterns = [
     path('api/v1/moderation/', include('apps.moderation.urls')),
     path('api/v1/content/', include('apps.content.urls')),
     path('api/v1/profiles/', include('apps.profiles.urls')),
+    path('api/v1/appeals/', include('apps.appeals.urls')),
     path('api/v1/embeds/', include('apps.embeds.urls')),
 
     # OpenAPI 3 documentation with Swagger UI
