@@ -3,6 +3,7 @@ from django.utils import timezone
 from rest_framework import generics, status, views
 from rest_framework.response import Response
 
+from apps.accounts.services import record_report_outcome
 from apps.moderation.permissions import IsModeratorOrAdmin
 from apps.profiles.models import ReportedProfile
 from apps.profiles.tasks import task_refresh_profile_stats
@@ -55,6 +56,9 @@ class VerifyReportView(views.APIView):
 
         report.save()
 
+        # Update reporter reputation
+        record_report_outcome(report.reporter, 'verified')
+
         if report.reported_profile:
             task_refresh_profile_stats.delay(report.reported_profile.id)
 
@@ -69,6 +73,7 @@ class RejectReportView(views.APIView):
     permission_classes = [IsModeratorOrAdmin]
 
     def post(self, request, pk, *args, **kwargs):
+        is_false_report = request.data.get('is_false_report', False)
         try:
             report = Report.objects.get(pk=pk)
         except Report.DoesNotExist:
@@ -81,6 +86,9 @@ class RejectReportView(views.APIView):
         report.moderator = request.user
         report.reviewed_at = timezone.now()
         report.save()
+
+        # Update reporter reputation
+        record_report_outcome(report.reporter, 'rejected', is_false_report=is_false_report)
 
         if report.reported_profile:
             task_refresh_profile_stats.delay(report.reported_profile.id)

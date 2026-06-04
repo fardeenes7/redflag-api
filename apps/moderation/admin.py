@@ -1,7 +1,9 @@
 from django.contrib import admin
+from django.db import models
 from django.utils import timezone
 from django.utils.html import format_html
 
+from apps.accounts.services import record_report_outcome
 from apps.profiles.enrichment import apply_enrichment
 from apps.profiles.models import MergeSuggestion, ProfileEnrichment, ReportedProfile
 from apps.profiles.tasks import task_refresh_profile_stats
@@ -31,16 +33,56 @@ class ReportInline(admin.TabularInline):
 
 @admin.register(Report)
 class ReportAdmin(admin.ModelAdmin):
-    list_display = ('id', 'reporter_email', 'reported_username', 'platform', 'abuse_type', 'status', 'created_at')
-    list_filter = ('status', 'platform', 'abuse_type', 'created_at')
+    list_display = ('id', 'reporter_email', 'reputation_badge', 'triage_priority_badge', 'reported_username', 'platform', 'abuse_type', 'status', 'created_at')
+    list_filter = ('status', 'platform', 'abuse_type', 'triage_priority', 'created_at')
     search_fields = ('reported_username', 'reporter__email')
-    readonly_fields = ('reporter', 'created_at', 'updated_at', 'reviewed_at', 'moderator')
+    readonly_fields = ('reporter', 'triage_priority', 'created_at', 'updated_at', 'reviewed_at', 'moderator')
     inlines = [ReportEvidenceInline]
     actions = ['mark_verified', 'mark_rejected', 'assign_to_me']
 
     def reporter_email(self, obj):
         return obj.reporter.email if obj.reporter else None
     reporter_email.short_description = 'Reporter Email'
+
+    def reputation_badge(self, obj):
+        score = obj.reporter.reputation_score
+        if score >= 80:
+            color = 'green'
+            label = 'Trusted'
+        elif score >= 30:
+            color = 'orange'
+            label = 'Normal'
+        else:
+            color = 'red'
+            label = 'Low Cred'
+        return format_html(
+            '<span style="color: {}; font-weight: bold;">{} ({})</span>',
+            color, label, score
+        )
+    reputation_badge.short_description = 'Reputation'
+
+    def triage_priority_badge(self, obj):
+        priority = obj.triage_priority
+        colors = {'high': 'red', 'normal': 'black', 'low': 'gray'}
+        return format_html(
+            '<span style="color: {}; font-weight: bold;">{}</span>',
+            colors.get(priority, 'black'), priority.upper()
+        )
+    triage_priority_badge.short_description = 'Priority'
+
+    def get_queryset(self, request):
+        # Sort by priority and then by creation date
+        qs = super().get_queryset(request)
+        return qs.order_by(
+            models.Case(
+                models.When(triage_priority='high', then=models.Value(1)),
+                models.When(triage_priority='normal', then=models.Value(2)),
+                models.When(triage_priority='low', then=models.Value(3)),
+                default=models.Value(4),
+                output_field=models.IntegerField(),
+            ),
+            '-created_at'
+        )
 
     @admin.action(description='Mark selected reports as Verified')
     def mark_verified(self, request, queryset):
@@ -60,6 +102,9 @@ class ReportAdmin(admin.ModelAdmin):
 
             report.save()
 
+            # Update reporter reputation
+            record_report_outcome(report.reporter, 'verified')
+
             # Recalculate stats
             if report.reported_profile:
                 task_refresh_profile_stats.delay(report.reported_profile.id)
@@ -73,6 +118,9 @@ class ReportAdmin(admin.ModelAdmin):
             report.moderator = request.user
             report.reviewed_at = timezone.now()
             report.save()
+
+            # Update reporter reputation
+            record_report_outcome(report.reporter, 'rejected')
 
             if report.reported_profile:
                 task_refresh_profile_stats.delay(report.reported_profile.id)

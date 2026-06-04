@@ -39,6 +39,15 @@ class User(AbstractBaseUser, PermissionsMixin):
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='user')
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
+
+    # Reputation fields (Phase 2)
+    reputation_score = models.IntegerField(default=50)
+    total_reports_submitted = models.IntegerField(default=0)
+    verified_reports_count = models.IntegerField(default=0)
+    rejected_reports_count = models.IntegerField(default=0)
+    false_report_strikes = models.IntegerField(default=0)
+    is_trusted_reporter = models.BooleanField(default=False)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

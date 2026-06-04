@@ -45,6 +45,11 @@ class Report(models.Model):
     platform = models.CharField(max_length=100)
     reported_username = models.CharField(max_length=255)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    triage_priority = models.CharField(
+        max_length=10,
+        choices=(('low', 'Low'), ('normal', 'Normal'), ('high', 'High')),
+        default='normal'
+    )
     moderator = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='moderated_reports')
     moderator_notes = models.TextField(blank=True)
     reviewed_at = models.DateTimeField(null=True, blank=True)
@@ -53,6 +58,12 @@ class Report(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+
+    def save(self, *args, **kwargs):
+        if not self.pk:  # New report
+            from apps.accounts.services import get_triage_priority
+            self.triage_priority = get_triage_priority(self)
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"Report {self.id} on {self.platform}"
