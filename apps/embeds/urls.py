@@ -1,5 +1,6 @@
 from django.urls import path
-from .views import EmbedPreviewView, EmbedDetailView
+
+from .views import EmbedDetailView, EmbedPreviewView
 
 urlpatterns = [
     path('preview/', EmbedPreviewView.as_view(), name='embed-preview'),

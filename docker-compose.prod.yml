@@ -10,13 +10,6 @@ services:
       - DJANGO_SETTINGS_MODULE=config.settings.production
     ports: []  # No direct port exposure; traffic goes through reverse proxy
 
-  web:
-    restart: unless-stopped
-    command: node apps/web/server.js
-    environment:
-      - NODE_ENV=production
-    ports: []  # No direct port exposure; traffic goes through reverse proxy
-
   celery_worker:
     restart: unless-stopped
     command: celery -A config worker -l warning --concurrency=4
@@ -47,4 +40,3 @@ services:
       - media_data:/app/media:ro
     depends_on:
       - api
-      - web

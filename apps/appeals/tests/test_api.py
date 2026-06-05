@@ -1,9 +1,10 @@
 import pytest
 from django.urls import reverse
 from rest_framework import status
+
 from apps.appeals.models import Appeal
 from apps.profiles.models import ReportedProfile
-from apps.accounts.models import User
+
 
 @pytest.mark.django_db
 class TestAppealAPI:
@@ -14,7 +15,7 @@ class TestAppealAPI:
             platform_username="target.user",
             status="active"
         )
-        
+
         url = reverse('appeal-list')
         data = {
             'profile': str(profile.id),
@@ -22,7 +23,7 @@ class TestAppealAPI:
             'appellant_name': 'Test User',
             'reason': 'This is a test appeal reason.'
         }
-        
+
         response = client.post(url, data)
         assert response.status_code == status.HTTP_201_CREATED
         assert Appeal.objects.count() == 1
@@ -41,10 +42,10 @@ class TestAppealAPI:
             appellant_name='Test User',
             reason='Test reason'
         )
-        
+
         url = reverse('appeal-status-check', kwargs={'id': str(appeal.id)})
         response = client.get(url)
-        
+
         assert response.status_code == status.HTTP_200_OK
         assert response.data['status'] == 'submitted'
 

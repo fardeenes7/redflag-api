@@ -1,11 +1,12 @@
 from rest_framework import generics, permissions
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 
-from .models import Report
-from .serializers import ReportCreateSerializer, ReportDetailSerializer, ReportListSerializer
 from apps.embeds.tasks import task_fetch_oembed
 from apps.evidence.tasks import task_capture_url_screenshot
 from apps.notifications.services import send_report_status_email
+
+from .models import Report
+from .serializers import ReportCreateSerializer, ReportDetailSerializer, ReportListSerializer
 
 
 class ReportCreateView(generics.CreateAPIView):
@@ -15,7 +16,7 @@ class ReportCreateView(generics.CreateAPIView):
 
     def perform_create(self, serializer):
         report = serializer.save(reporter=self.request.user)
-        
+
         # Dispatch tasks for url evidence
         for evidence in report.evidence.all():
             if evidence.evidence_type in ['url', 'link'] and evidence.url:

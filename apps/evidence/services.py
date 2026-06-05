@@ -1,8 +1,10 @@
 import logging
 import os
 import tempfile
+
 from PIL import Image
-from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+from playwright.sync_api import sync_playwright
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +29,7 @@ def _capture(url: str, output_path: str, viewport: dict) -> dict:
                 ignore_https_errors=True
             )
             page = context.new_page()
-            
+
             try:
                 page.goto(url, timeout=30000, wait_until='networkidle')
             except PlaywrightTimeoutError:
@@ -38,7 +40,7 @@ def _capture(url: str, output_path: str, viewport: dict) -> dict:
                 return {}
 
             os.makedirs(os.path.dirname(output_path), exist_ok=True)
-            
+
             with tempfile.NamedTemporaryFile(suffix='.png', delete=False) as tmp_file:
                 tmp_path = tmp_file.name
 
@@ -48,7 +50,7 @@ def _capture(url: str, output_path: str, viewport: dict) -> dict:
             # Convert to WebP using Pillow
             with Image.open(tmp_path) as img:
                 img.save(output_path, format="WEBP", quality=85)
-            
+
             os.remove(tmp_path)
 
             if os.path.exists(output_path):
@@ -60,7 +62,7 @@ def _capture(url: str, output_path: str, viewport: dict) -> dict:
                     "file_size": file_size
                 }
             return {}
-            
+
     except Exception as e:
         logger.error(f"Failed to capture screenshot for {url}: {e}")
         return {}

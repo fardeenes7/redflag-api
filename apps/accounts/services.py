@@ -1,6 +1,9 @@
 from django.utils import timezone
-from .models import User
+
 from apps.notifications.services import send_account_action_email
+
+from .models import User
+
 
 def recalculate_reputation(user: User) -> int:
     """
@@ -47,7 +50,7 @@ def record_report_outcome(user: User, outcome: str, is_false_report: bool = Fals
     Called when a moderator verifies or rejects a report.
     """
     old_strikes = user.false_report_strikes
-    
+
     if outcome == 'verified':
         user.verified_reports_count += 1
     elif outcome == 'rejected':

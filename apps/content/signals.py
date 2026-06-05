@@ -1,6 +1,6 @@
 import logging
+
 from celery.signals import task_success
-from django.db import transaction
 
 logger = logging.getLogger(__name__)
 
@@ -8,11 +8,11 @@ logger = logging.getLogger(__name__)
 def handle_evidence_processing_success(sender=None, result=None, **kwargs):
     if sender and sender.name in ['apps.evidence.tasks.task_capture_url_screenshot', 'apps.embeds.tasks.task_fetch_oembed']:
         try:
-            # We need the evidence ID to get the source content. 
+            # We need the evidence ID to get the source content.
             # The task needs to either return it or we fetch it from args.
-            from apps.reports.models import ReportEvidence
             from apps.content.services import sync_source_content_media
-            
+            from apps.reports.models import ReportEvidence
+
             args = kwargs.get('args', [])
             if len(args) >= 2:
                 # Both tasks take (url, report_evidence_id)

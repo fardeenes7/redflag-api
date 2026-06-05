@@ -1,4 +1,5 @@
 from rest_framework import serializers
+
 from apps.appeals.models import Appeal
 
 
@@ -16,11 +17,11 @@ class AppealCreateSerializer(serializers.ModelSerializer):
     def validate_profile(self, value):
         if value.status != 'active':
             raise serializers.ValidationError("Appeals can only be submitted for active profiles.")
-        
+
         # Check for existing pending appeals
         if Appeal.objects.filter(profile=value, status__in=['submitted', 'under_review']).exists():
             raise serializers.ValidationError("A pending appeal already exists for this profile.")
-        
+
         return value
 
 

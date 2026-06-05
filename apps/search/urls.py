@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import SearchView, ContentSearchView
+from .views import ContentSearchView, SearchView
 
 app_name = 'search'
 

@@ -1,11 +1,14 @@
 import re
-import requests
-from urllib.parse import quote_plus
 from datetime import timedelta
-from django.utils import timezone
+from urllib.parse import quote_plus
+
+import requests
 from django.conf import settings
+from django.utils import timezone
 from rest_framework.exceptions import ValidationError
+
 from .models import EmbedCache
+
 
 class OEmbedFetchError(Exception):
     pass
@@ -13,7 +16,7 @@ class OEmbedFetchError(Exception):
 def validate_social_url(url: str) -> tuple[bool, str]:
     if not url:
         return False, ""
-    
+
     facebook_pattern = re.compile(r'^https?://(www\.)?facebook\.com/.*')
     instagram_pattern = re.compile(r'^https?://(www\.)?instagram\.com/.*')
     twitter_pattern = re.compile(r'^https?://(www\.)?(twitter\.com|x\.com)/.*')
@@ -24,7 +27,7 @@ def validate_social_url(url: str) -> tuple[bool, str]:
         return True, "instagram"
     if twitter_pattern.match(url):
         return True, "twitter"
-    
+
     return False, ""
 
 def fetch_oembed(url: str) -> dict:
@@ -51,7 +54,7 @@ def fetch_oembed(url: str) -> dict:
         response = requests.get(endpoint, timeout=10)
         response.raise_for_status()
         data = response.json()
-        
+
         return {
             "html": data.get("html", ""),
             "author_name": data.get("author_name", ""),

@@ -51,31 +51,12 @@ services:
       - SECRET_KEY=dev-secret-key-change-in-prod
       - DEBUG=True
       - ALLOWED_HOSTS=localhost,127.0.0.1,api
-      - CORS_ALLOWED_ORIGINS=http://localhost:3000,http://web:3000
+      - CORS_ALLOWED_ORIGINS=http://localhost:3000
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_healthy
-
-  web:
-    build:
-      context: ../redflag-web
-      dockerfile: apps/web/Dockerfile
-    command: sh -c "cd apps/web && pnpm dev"
-    volumes:
-      - ../redflag-web:/app
-      - /app/node_modules
-      - /app/apps/web/node_modules
-      - /app/apps/web/.next
-    ports:
-      - "3000:3000"
-    environment:
-      - NEXT_PUBLIC_API_URL=http://localhost:8001
-      - NEXTAUTH_URL=http://localhost:3000
-      - NEXTAUTH_SECRET=dev-nextauth-secret-change-in-prod
-    depends_on:
-      - api
 
   celery_worker:
     build:

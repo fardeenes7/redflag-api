@@ -1,9 +1,16 @@
+from datetime import timedelta
+
 import pytest
 from django.utils import timezone
-from datetime import timedelta
+
 from apps.accounts.models import User
-from apps.accounts.services import recalculate_reputation, record_report_outcome, get_triage_priority
+from apps.accounts.services import (
+    get_triage_priority,
+    recalculate_reputation,
+    record_report_outcome,
+)
 from apps.reports.models import Report
+
 
 @pytest.mark.django_db
 class TestReputationSystem:
@@ -77,15 +84,15 @@ class TestReputationSystem:
     def test_triage_priority(self):
         user = User.objects.create_user(email="priority@example.com")
         report = Report(reporter=user, platform="FB", reported_username="badguy")
-        
+
         # Default (55)
         assert get_triage_priority(report) == 'normal'
-        
+
         # Trusted (80+)
         user.verified_reports_count = 10
         recalculate_reputation(user)
         assert get_triage_priority(report) == 'high'
-        
+
         # Low Cred (<30)
         user.false_report_strikes = 3
         recalculate_reputation(user)

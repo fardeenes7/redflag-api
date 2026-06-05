@@ -1,12 +1,13 @@
-import pytest
 from unittest.mock import patch
-from rest_framework.test import APIClient
+
+import pytest
 from django.contrib.auth import get_user_model
-from django.core import mail
-from apps.reports.models import Report
+from rest_framework.test import APIClient
+
 from apps.appeals.models import Appeal
-from apps.profiles.models import ReportedProfile
 from apps.notifications.tasks import task_send_email
+from apps.profiles.models import ReportedProfile
+from apps.reports.models import Report
 
 User = get_user_model()
 

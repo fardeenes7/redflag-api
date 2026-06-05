@@ -1,14 +1,19 @@
-import pytest
-from unittest.mock import patch, MagicMock
-from django.urls import reverse
-from rest_framework.test import APIClient
-from rest_framework import status
-from django.utils import timezone
 from datetime import timedelta
+from unittest.mock import MagicMock, patch
+
+import pytest
 from django.contrib.auth import get_user_model
+from django.urls import reverse
+from django.utils import timezone
+from rest_framework import status
+from rest_framework.test import APIClient
 
 from apps.embeds.models import EmbedCache
-from apps.embeds.services import validate_social_url, fetch_oembed, get_or_fetch_embed, OEmbedFetchError
+from apps.embeds.services import (
+    fetch_oembed,
+    get_or_fetch_embed,
+    validate_social_url,
+)
 from apps.embeds.tasks import task_refresh_expired_embeds
 
 User = get_user_model()
@@ -38,7 +43,7 @@ def test_fetch_oembed_success(mock_get):
     mock_get.return_value = mock_response
 
     result = fetch_oembed('https://www.facebook.com/post/123')
-    
+
     assert result['html'] == '<div>FB Post</div>'
     assert result['author_name'] == 'Test User'
 
@@ -53,10 +58,10 @@ def test_get_or_fetch_embed_caching(mock_get):
 
     url = 'https://twitter.com/user/status/123'
     embed1 = get_or_fetch_embed(url)
-    
+
     assert mock_get.call_count == 1
     assert embed1.oembed_html == '<div>Test</div>'
-    
+
     # Second call should not trigger requests.get
     embed2 = get_or_fetch_embed(url)
     assert mock_get.call_count == 1
@@ -73,7 +78,7 @@ def test_embed_preview_view(mock_get, auth_client):
 
     url = reverse('embed-preview')
     response = auth_client.post(url, {'url': 'https://www.instagram.com/p/123'})
-    
+
     assert response.status_code == status.HTTP_200_OK
     assert response.data['oembed_html'] == '<div>Preview</div>'
 
@@ -81,7 +86,7 @@ def test_embed_preview_view(mock_get, auth_client):
 def test_embed_preview_invalid_url(auth_client):
     url = reverse('embed-preview')
     response = auth_client.post(url, {'url': 'https://example.com'})
-    
+
     assert response.status_code == status.HTTP_400_BAD_REQUEST
 
 @patch('apps.embeds.services.requests.get')
@@ -96,7 +101,7 @@ def test_task_refresh_expired_embeds(mock_get):
     )
     # Actually fetched_at is auto_now_add, need to update it
     EmbedCache.objects.filter(id=embed.id).update(fetched_at=old_date)
-    
+
     mock_response = MagicMock()
     mock_response.json.return_value = {'html': '<div>New HTML</div>'}
     mock_get.return_value = mock_response

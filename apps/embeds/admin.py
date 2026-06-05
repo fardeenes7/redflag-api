@@ -1,5 +1,7 @@
 from django.contrib import admin
+
 from apps.embeds.models import EmbedCache
+
 
 @admin.register(EmbedCache)
 class EmbedCacheAdmin(admin.ModelAdmin):

@@ -1,8 +1,9 @@
 import uuid
+
 from django.conf import settings
 from django.db import models
-from apps.profiles.models import ReportedProfile
 
+from apps.profiles.models import ReportedProfile
 
 APPEAL_STATUS_CHOICES = [
     ('submitted', 'Submitted'),

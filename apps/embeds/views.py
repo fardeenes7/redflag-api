@@ -1,20 +1,21 @@
-from rest_framework import views, generics, status
-from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
+from rest_framework import generics, status, views
 from rest_framework.exceptions import ValidationError
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
 
 from .models import EmbedCache
-from .serializers import EmbedPreviewSerializer, EmbedCacheSerializer
-from .services import get_or_fetch_embed, OEmbedFetchError
+from .serializers import EmbedCacheSerializer, EmbedPreviewSerializer
+from .services import OEmbedFetchError, get_or_fetch_embed
+
 
 class EmbedPreviewView(views.APIView):
     permission_classes = [IsAuthenticated]
-    
+
     def post(self, request, *args, **kwargs):
         serializer = EmbedPreviewSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         url = serializer.validated_data['url']
-        
+
         try:
             embed = get_or_fetch_embed(url)
             response_data = {

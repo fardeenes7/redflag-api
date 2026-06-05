@@ -5,11 +5,11 @@ from rest_framework.response import Response
 
 from apps.accounts.services import record_report_outcome
 from apps.moderation.permissions import IsModeratorOrAdmin
+from apps.notifications.services import send_report_status_email
 from apps.profiles.models import ReportedProfile
 from apps.profiles.tasks import task_refresh_profile_stats
 from apps.reports.models import Report
 from apps.reports.serializers import ReportDetailSerializer
-from apps.notifications.services import send_report_status_email
 
 
 class ModerationReportListView(generics.ListAPIView):

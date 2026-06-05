@@ -1,9 +1,9 @@
-import json
-from celery import shared_task
-from django.template.loader import render_to_string
-from django.core.mail import EmailMultiAlternatives
-from django.conf import settings
 import logging
+
+from celery import shared_task
+from django.conf import settings
+from django.core.mail import EmailMultiAlternatives
+from django.template.loader import render_to_string
 
 logger = logging.getLogger(__name__)
 
@@ -16,7 +16,7 @@ def task_send_email(self, template_prefix: str, context: dict, to_email: str, su
     try:
         html_content = render_to_string(f"emails/{template_prefix}.html", context)
         text_content = render_to_string(f"emails/{template_prefix}.txt", context)
-        
+
         msg = EmailMultiAlternatives(
             subject=subject,
             body=text_content,
